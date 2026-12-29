@@ -8,6 +8,7 @@ import { appStoreActions } from '@/store/actions'
 import { selectStartPageShown } from '@/store/slices/ui/start-page-state'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { sidebarPreviewActive } from '#shared/settings/sidebar-sections-intro'
+import { showsThreadListOnly } from '#shared/settings/unified-sidebar-view'
 import { offersUnifiedSidebar } from '#shared/settings/unified-sidebar-intro'
 import { openWorkspaceCreationComposerWithTourHandoff } from '../../contextual-tours/workspace-creation-tour-handoff'
 import { finishLauncherIntro, showIntroSaveError, useLauncherIntro } from './launcher-intro'
@@ -38,12 +39,14 @@ export function UnifiedSidebarIntroHost(): React.JSX.Element | null {
     }
   }, [preview])
   const outro = useLauncherIntro((state) => state.outro)
-  const launcherShown = useAppStoreFields(['activeView', 'startPages'], selectStartPageShown)
+  const open = useLauncherIntro((state) => state.open)
+  // The options menu and Settings can answer the hint too.
+  const answered = !settings?.experimentalUnifiedSidebar || showsThreadListOnly(settings)
   useEffect(() => {
-    if (!launcherShown) {
+    if (open && answered) {
       finishLauncherIntro()
     }
-  }, [launcherShown])
+  }, [open, answered])
   const blocked = useAppStoreFields(
     [
       'activeView',
